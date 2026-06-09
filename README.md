@@ -1,5 +1,45 @@
 # notion-summary-skill
 
+## 使用前：授权 Notion
+
+在首次使用前，需要将 Notion MCP 注册到你的 Agent 并完成 OAuth 授权。
+
+**Codex**
+
+```bash
+codex mcp add notion --url https://mcp.notion.com/mcp
+codex mcp login notion
+```
+
+`codex mcp login notion` 会打开浏览器，按提示登录 Notion、选择工作区并批准权限，完成后返回终端等待授权完成，然后重启 Codex 或新建会话。
+
+验证连接：
+
+```bash
+codex mcp list
+codex mcp get notion
+```
+
+**Claude Code**
+
+在终端运行，将 Notion MCP 添加到 Claude Code：
+
+```bash
+claude mcp add --transport http notion https://mcp.notion.com/mcp
+```
+
+添加后启动 Claude Code，首次调用 Notion 工具时会自动弹出浏览器授权页面，登录 Notion 并批准权限即可。
+
+如需手动触发授权，在 Claude Code 会话中说：
+
+```
+请连接 Notion MCP 并完成授权。
+```
+
+> 参考：[Notion MCP 连接指南](https://developers.notion.com/docs/get-started-with-mcp)
+
+---
+
 `notion-summary-skill` 是一个 Agent-neutral 的 Notion 笔记总结工作流包，帮助用户对 Notion 页面内容进行整理或提取 Idea。
 
 ## 能做什么
