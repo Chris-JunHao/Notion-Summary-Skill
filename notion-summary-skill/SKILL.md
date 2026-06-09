@@ -38,7 +38,22 @@ description: Agent-neutral workflow for summarizing or transforming Notion pages
 → 如有必要，询问是否保存偏好
 ```
 
-若入口位置不明确，Agent 必须先让用户提供入口。Agent 不得用 workspace 扫描代替入口选择。
+若入口位置不明确，Agent 必须先提供 A / B / C / Other 入口选择；只有用户选择 `Other` 后，才请求用户提供页面链接或其他页面名。Agent 不得用 workspace 扫描代替入口选择。
+
+## 全局交互规则
+
+所有需要用户决策的交互，必须使用 **A / B / C / Other** 选择格式。
+
+1. Agent 不得要求用户从零手打选择，也不得先提出开放式问题。
+2. Agent 必须先给出 2-3 个清晰、可直接选择的推荐选项；不适用的字母选项可以省略，但不得增加 `D`、`E` 等选项。
+3. `Other` 用于用户自定义输入、提供页面链接、指定其他页面名、指定其他输出位置，或表达不在现有选项中的需求。
+4. 每个选项必须使用用户能理解的人话说明结果和影响，不能只展示 mode ID、配置字段或工具参数。
+5. 高风险动作必须保留明确的取消或不执行选项；如选项不足，将 `C` 设置为“取消本次任务”或“不执行该动作”。
+6. 用户选择 `Other` 后，Agent 才请求其输入具体内容；该追问必须限定为当前决策所需的信息。
+7. 不允许出现“你想怎么总结？”“请输入你的偏好。”“要放在哪里？”等开放式问题。应先展示“A / B / C / Other”选择。
+8. 用户仅回复字母时，Agent 必须按最近一张仍待确认的选择卡解释，不得把模糊回复视为其他授权。
+
+该规则适用于候选页面、页面未找到、加工模式、读取范围、是否包含子页面、附加模块、页面命名、输出位置、同名冲突、偏好保存、中风险读取授权和任务取消。具体模板见 [references/confirmation-card.md](references/confirmation-card.md)。
 
 ## 读取策略与隐私边界
 
@@ -99,7 +114,7 @@ Agent 必须根据放置位置推荐名称，并在确认卡片中展示：
 - 放在原页面下：`{mode_label} - {date}`
 - 放到 Hub / Database：`{mode_label} - {source_title} - {date}`
 
-`date` 使用 `user_config.yaml` 的 `naming.date_format`。用户可以选择使用推荐名、输入自定义名称，或在风险等级允许且确认后保存命名偏好。
+`date` 使用 `user_config.yaml` 的 `naming.date_format`。Agent 必须先提供推荐名称和 A / B / C / Other 选项；只有用户选择 `Other` 后才请求自定义名称。命名偏好只能在风险等级允许且确认后保存。
 
 ## 放置规则
 
@@ -120,16 +135,12 @@ Agent 必须根据放置位置推荐名称，并在确认卡片中展示：
 使用以下交互：
 
 ```text
-目标位置已存在同名页面：
-「Summary - 2026-06-08」
+目标位置已存在同名页面。
 
-建议新建为：
-「Summary - 2026-06-08 v2」
-
-请选择：
-A. 使用建议名称新建
-B. 输入自定义名称
-C. 取消
+A. 使用建议名称新建：「Summary - 2026-06-08 v2」
+B. 我选择另一个已有位置
+C. 取消本次任务
+Other. 我输入自定义页面名
 ```
 
 ## 偏好保存规则
@@ -142,6 +153,7 @@ Agent 必须区分单次授权与长期偏好：
 - 只有配置确有变化时，确认卡片才展示偏好变化。
 - 一次性权限不得被静默写入 `user_config.yaml`。
 - 配置更新不得改变 `version` 或引入未在 schema 中说明的高风险默认值。
+- 需要询问是否保存偏好时，必须提供“长期保存 / 仅本次使用 / 取消 / Other 部分保存”的选择，不得直接要求用户输入偏好。
 
 ## 强确认规则
 
@@ -175,11 +187,11 @@ Agent 必须使用自然、可理解的中文展示方案，避免只给技术�
 - 页面名：{proposed_title}
 
 请选择：
-A. 按这个方案执行
-B. 修改读取范围
-C. 修改加工方式
-D. 修改页面名或写入位置
-E. 取消
+
+A. 按推荐方案执行
+B. 修改读取范围或加工方式
+C. 取消本次任务
+Other. 自定义页面名、输出位置或其他要求
 ```
 
 只有本次涉及新增或修改 `user_config.yaml` 时，增加：
@@ -201,4 +213,3 @@ E. 取消
 - [references/config-schema.md](references/config-schema.md)：配置字段、默认值与风险等级。
 - [references/notion-mcp-setup.md](references/notion-mcp-setup.md)：所需 Notion 工具能力与 V1 技术边界。
 - [references/agent-adapters.md](references/agent-adapters.md)：通用、Codex 与 Claude Code 的适配建议。
-

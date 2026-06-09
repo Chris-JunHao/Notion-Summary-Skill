@@ -6,6 +6,7 @@
 
 - 指导 Agent 在确认前轻量探测入口页面、直接子页面或 database 结构。
 - 在读取正文前生成可读的确认卡片。
+- 所有用户决策统一使用 A / B / C / Other 选择；只有选择 `Other` 后才要求输入自定义内容。
 - 支持 6 个主加工模式和 5 个可选附加模块。
 - 在用户确认后读取正文、生成结果页面并通过 Notion MCP 或等价工具写入。
 - 使用 `user_config.yaml` 沉淀经过允许的长期偏好。
@@ -46,7 +47,7 @@ notion-summary-skill/
 
 > 请总结这个 Notion 页面，提取主要结论，并把结果放在原页面下。
 
-Agent 应先检查配置、轻量探测结构并展示确认卡片。只有用户确认后，Agent 才读取正文并写入结果。完整示例见 `notion-summary-skill/examples/`。
+Agent 应先检查配置、轻量探测结构并展示 A / B / C / Other 确认卡片。Agent 先给出 2-3 个清晰选项；只有用户选择 `Other` 时，才请求自定义页面名、输出位置、页面链接或其他具体内容。只有用户明确确认后，Agent 才读取正文并写入结果。完整示例见 `notion-summary-skill/examples/`。
 
 ## 隐私边界
 
