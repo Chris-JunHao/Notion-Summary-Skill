@@ -1,84 +1,20 @@
-version: 1
+# Notion Summary Skill 用户配置
+# 本文件由用户手动修改，Agent 不会写入此文件。
 
-language:
-  policy: follow_user_input
-  allow_user_override: true
+# ── Notion MCP 配置 ──────────────────────────────────────────────
+notion_mcp:
+  url: "https://mcp.notion.com/mcp"
 
-naming:
-  date_format: YYYY-MM-DD
-  child_page_pattern: "{mode_label} - {date}"
-  external_location_pattern: "{mode_label} - {source_title} - {date}"
-  allow_user_override: true
-  mode_labels:
-    general_summary: "Summary"
-    work_points: "Work Notes"
-    ideas: "Ideas"
-    todos: "Todos"
-    product_requirements: "PRD整理"
-    dev_records: "Dev Notes"
+# ── 输出偏好 ─────────────────────────────────────────────────────
 
-placement:
-  default: child_page
-  allow_agent_recommendation: true
-  require_confirmation_for_external_location: true
+# 输出语言
+# 可选值：zh（中文）、en（英文）
+language: zh
 
-modes:
-  main_modes:
-    general_summary:
-      enabled: true
-    work_points:
-      enabled: true
-    ideas:
-      enabled: true
-    todos:
-      enabled: true
-    product_requirements:
-      enabled: true
-    dev_records:
-      enabled: true
+# 默认输出位置
+# under_source：写到原页面下的新子页面（推荐）
+default_output: under_source
 
-  add_on_modules:
-    keywords:
-      enabled: true
-    todos:
-      enabled: true
-    ideas:
-      enabled: true
-    decision_points:
-      enabled: true
-    risks:
-      enabled: true
-
-recommendation:
-  add_on_module_policy: conservative
-  default_max_add_on_modules: 1
-  explicit_request_max_add_on_modules: 3
-
-confirmation:
-  strategy: strong
-  require_confirmation_before_reading_body: true
-  require_confirmation_before_writing: true
-  show_preference_changes_only_when_changed: true
-
-privacy:
-  structure_probe:
-    allow_page_title: true
-    allow_child_page_title: true
-    allow_page_hierarchy: true
-    allow_last_edited_time: true
-    allow_database_properties: true
-    read_body_before_confirmation: false
-
-  defaults:
-    allow_workspace_scan: false
-    allow_recursive_children: false
-    allow_relation_pages: false
-    allow_linked_pages: false
-    allow_overwrite_existing_summary: false
-
-preference_saving:
-  strategy: tiered
-  low_risk_auto_save: true
-  medium_risk_requires_confirmation: true
-  high_risk_never_save_as_default: true
-
+# 日期格式（用于输出页面命名）
+# 示例：YYYY-MM-DD → 2026-06-09
+date_format: YYYY-MM-DD

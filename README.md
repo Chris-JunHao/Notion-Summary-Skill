@@ -1,61 +1,77 @@
 # notion-summary-skill
 
-`notion-summary-skill` 是一个 Agent-neutral 的 Notion Summary Skill 工作流包，用于对 Notion 页面及其附属笔记进行总结或二次加工。它把需求判断、结构探测、确认、正文读取、内容加工、写入和偏好沉淀固定为一套可维护流程，使用户不必每次重新向 Agent 解释完整要求。
+`notion-summary-skill` 是一个 Agent-neutral 的 Notion 笔记总结工作流包，帮助用户对 Notion 页面内容进行整理或提取 Idea。
 
-## V1 能做什么
+## 能做什么
 
-- 指导 Agent 在确认前轻量探测入口页面、直接子页面或 database 结构。
-- 在读取正文前生成可读的确认卡片。
-- 所有用户决策统一使用 A / B / C / Other 选择；只有选择 `Other` 后才要求输入自定义内容。
-- 支持 6 个主加工模式和 5 个可选附加模块。
-- 在用户确认后读取正文、生成结果页面并通过 Notion MCP 或等价工具写入。
-- 使用 `user_config.yaml` 沉淀经过允许的长期偏好。
-- 处理输出命名、放置位置和同名页面冲突。
+- 用户只需说"帮我整理一下"，Agent 自动判断意图（整理思考 / 捕捉 Idea）。
+- 确认前只读页面结构（标题、子页面标题、层级），不读正文，保护隐私。
+- 生成一张简洁确认卡，说明将读什么、生成什么、写在哪里。
+- 用户确认后读取正文，生成结果页面并写入 Notion。
+- 处理同名页面冲突，不覆盖旧内容。
 
-## V1 不做什么
+## 不做什么
 
-本项目不是 CLI 工具、SaaS 产品、自动化 runner、Notion 全仓库索引工具、全 workspace 扫描工具或本地脚本集合。V1 不实现 Notion API 客户端、后端服务、自动调度，也不包含任何本地执行脚本。
+不是 CLI 工具、SaaS 产品、自动化 runner 或 Notion 全仓库索引工具。不扫描整个 workspace，不递归读取所有子页面。
 
 ## 文件结构
 
 ```text
 notion-summary-skill/
-├─ SKILL.md
-├─ user_config.yaml
-├─ references/
-│  ├─ confirmation-card.md
-│  ├─ output-templates.md
-│  ├─ config-schema.md
-│  ├─ notion-mcp-setup.md
-│  └─ agent-adapters.md
-└─ examples/
-   ├─ general-summary.md
-   ├─ ideas-extraction.md
-   └─ product-requirements.md
+├─ SKILL.md           # 工作流规则（Agent 执行依据）
+└─ user_config.yaml   # 用户手动配置（语言、输出位置、日期格式）
 ```
 
 ## 快速开始
 
 1. 将 `notion-summary-skill/` 放入 Agent 可读取的工作区。
-2. 配置 Notion MCP 或具备等价能力的 Notion 工具。
-3. 要求 Agent 根据 `notion-summary-skill/SKILL.md` 执行总结或加工任务。
-4. 第一次使用时，明确允许或拒绝 Agent 写入 `user_config.yaml`；拒绝不会影响单次任务执行。
+2. 对 Agent 说：
+
+   > 请读取 `notion-summary-skill/SKILL.md` 并启动。
+
+   Agent 读取文件后会**立即**检查 Notion 配置，无需额外指令。
+
+3. 若 `notion_mcp.url` 为空，Agent 会引导你填写并完成 OAuth 授权；配置好后回复「配置好了」即可继续。
+4. 按确认卡操作即可。
+
+## 用户配置
+
+所有配置集中在 `notion-summary-skill/user_config.yaml`，Agent 不会写入此文件。
+
+```yaml
+# Notion MCP 地址（必填）
+notion_mcp:
+  url: "https://mcp.notion.com/mcp"
+
+# 输出语言：zh（中文）或 en（英文）
+language: zh
+
+# 输出位置：under_source 表示写到原页面下的新子页面
+default_output: under_source
+
+# 输出页面名称中的日期格式
+date_format: YYYY-MM-DD
+```
+
+若 `notion_mcp.url` 为空，Skill 启动时会停止并提示你填写，不会执行任何 Notion 操作。
 
 ## 使用示例
 
-用户可以提出：
+> 帮我整理一下这个页面：[Notion 链接]
 
-> 请总结这个 Notion 页面，提取主要结论，并把结果放在原页面下。
+Agent 会轻量探测页面结构，判断意图，展示确认卡，等用户确认后再读取正文并写入结果。
 
-Agent 应先检查配置、轻量探测结构并展示 A / B / C / Other 确认卡片。Agent 先给出 2-3 个清晰选项；只有用户选择 `Other` 时，才请求自定义页面名、输出位置、页面链接或其他具体内容。只有用户明确确认后，Agent 才读取正文并写入结果。完整示例见 `notion-summary-skill/examples/`。
+**确认卡示例**
 
-## 隐私边界
+```
+我来帮你「整理思考」。
+（判断理由：页面包含多个散乱的会议记录子页面）
 
-确认前不得读取正文。默认只探测标题、直接子页面标题、层级、最近更新时间及少量 database 属性；不得扫描整个 Notion workspace，不得递归读取全部子页面、relation 页面或链接页面。Agent 不得覆盖旧 summary 页面、移动原页面、擅自创建 Hub / Database，或保存高风险权限为默认行为。
+将读取：「2026 Q2 回顾」+ 3 个直接子页面
+将生成：结构化摘要，含主要结论和后续行动
+将写入：「整理 - 2026-06-09」，放在原页面下
 
-## 后续开发方向
-
-- 根据真实使用反馈扩充加工模式与模板。
-- 增加更多 Agent 平台适配说明。
-- 完善配置迁移和版本兼容策略。
-- 在保持强确认和最小读取原则的前提下评估更细粒度的 Notion 工具能力。
+A. 好，开始
+B. 我想调整一下（说明调整内容，Agent 直接执行）
+C. 取消
+```
